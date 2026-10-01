@@ -3,6 +3,10 @@ name: tiktok-social-media-search
 description: 实时搜索海外社媒之TikTok的公开内容，快速返回笔记的内容信息、互动数量、趋势和评论等数据。当用户要查品牌、话题、事件或内容在TikTok社媒上的公开表现时使用。提供3个能力①关键词搜索（可按点赞/相关度排序、发布时间筛选）②博主作品获取，按主页链接或用户名批量获取公开作品列表，支持最新/最热排序 ③视频评论抓取，按视频链接或作品 ID 获取评论内容、评论者与互动数据，输出结构化 JSON（含作者、互动数据、标签、链接）。
 license: MIT
 version: 1.0.0
+display_name: 🎯TikTok社媒搜索与分析
+display_name_en: TikTok Social Media Search
+description_zh: 实时搜索海外社媒之TikTok的公开内容，快速返回笔记的内容信息、互动数量、趋势和评论等数据。当用户要查品牌、话题、事件或内容在TikTok社媒上的公开表现时使用。
+description_en: Perform real-time searches on public TikTok content from overseas social media. Rapidly return data including content information, engagement metrics, trends, and comments for posts. Use when users need to check the public performance of brands, topics, events or content on the TikTok social platform.
 metadata:
   enabled: true
   type: command
