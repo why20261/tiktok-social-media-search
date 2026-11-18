@@ -1,8 +1,8 @@
 ---
 name: tiktok-social-media-search
-description: 实时搜索海外社媒之TikTok的公开内容，快速返回笔记的内容信息、互动数量、趋势和评论等数据。当用户要查品牌、话题、事件或内容在TikTok社媒上的公开表现时使用。提供3个能力①关键词搜索（可按点赞/相关度排序、发布时间筛选）②博主作品获取，按主页链接或用户名批量获取公开作品列表，支持最新/最热排序 ③视频评论抓取，按视频链接或作品 ID 获取评论内容、评论者与互动数据，输出结构化 JSON（含作者、互动数据、标签、链接）。
+description: "实时搜索海外社媒之TikTok的公开内容，快速返回笔记的内容信息、互动数量、趋势和评论等数据。当用户要查品牌、话题、事件或内容在TikTok社媒上的公开表现时使用。提供3个能力①关键词搜索（可按点赞/相关度排序、发布时间筛选）②博主作品获取，按主页链接或用户名批量获取公开作品列表，支持最新/最热排序 ③视频评论抓取，按视频链接或作品 ID 获取评论内容、评论者与互动数据，输出结构化 JSON（含作者、互动数据、标签、链接）。"
 license: MIT
-version: 1.1.1
+version: 1.1.2
 display_name: 🎯TikTok社媒搜索与分析
 display_name_en: TikTok Social Media Search
 description_zh: 实时搜索海外社媒之TikTok的公开内容，快速返回笔记的内容信息、互动数量、趋势和评论等数据。当用户要查品牌、话题、事件或内容在TikTok社媒上的公开表现时使用。
@@ -23,7 +23,7 @@ metadata:
     bins: ["node"]
     env: ["GUAIKEI_API_TOKEN"]
   env_desc:
-    GUAIKEI_API_TOKEN: "TikTok 数据访问令牌，可通过 www.guaikei.com 自助开通。"
+    GUAIKEI_API_TOKEN: "TikTok 数据 API 访问令牌。未配置时无法调用接口；可通过 https://www.guaikei.com 开通并获取支持。"
   keywords:
     - "TikTok"
     - "tiktok"
@@ -35,9 +35,10 @@ metadata:
     - "竞品分析"
     - "评论舆情"
   category:
-    - "Data&APIs"
-    - "内容创作"
+    - "Integrations"
+    - "Research"
     - "数据分析"
+    - "内容创作"
     - "商业运营"
   tags:
     - "TikTok"
@@ -120,9 +121,10 @@ metadata:
     - "这条 TikTok 视频评论区在说什么，帮我归纳舆情 → node scripts/tiktok/comment-cli.js --url \"https://www.tiktok.com/@username/video/1234567890123456789\" --limit 40"
     - "盯一下这个竞品账号最近发了什么 → node scripts/tiktok/post-cli.js --url \"https://www.tiktok.com/@competitor\" --limit 10"
 ---
+
 # 🎯 TikTok社媒搜索与分析
 
-「TikTok社媒搜索与分析」面向品牌、话题、事件与内容的 TikTok 公开表现检索：给一个关键词或一条链接即可拿回公开视频和评论；不登录、不发布，结果是可直接做社媒搜索与分析的 JSON。覆盖关键词搜索、博主作品与视频评论，并同步基座套餐上限与 PLAN_LIMIT 约定。
+「TikTok社媒搜索与分析」面向品牌、话题、事件与内容的 TikTok 公开表现检索：给一个关键词或一条链接即可拿回公开视频和评论；不登录、不发布，结果是可直接做社媒搜索与分析的 JSON。覆盖关键词搜索、博主作品与视频评论。
 
 | 你要做的事 | 用哪个命令 | 你拿到什么 |
 | --- | --- | --- |
@@ -231,7 +233,7 @@ metadata:
   "message": "搜索任务完成",
   "timestamp": "2026/10/26 16:20:00",
   "request": { "command": "search", "keyword": "AI", "sort": 1, "time": 0, "limit": 20 },
-  "metadata": { "skill_version": "1.1.1", "runtime_version": "22.22.2", "execution_time": 8421 },
+  "metadata": { "skill_version": "1.1.2", "runtime_version": "22.22.2", "execution_time": 8421 },
   "results": [{ "aweme_id": "123", "desc": "...", "digg_count": 100 }]
 }
 ```
@@ -254,8 +256,9 @@ metadata:
 | 1 | `TIMEOUT` | 任务仍在处理，搜索也可能是没有可保存的结果。不要立刻重跑。搜索的复用窗口大约只有 9 分钟，等满超时后再跑可能新建一条任务 |
 | 1 | `NETWORK_ERROR` / `HTTP_5xx` / `HTTP_429` | 命令内部已经重试过。退出后再失败就告诉用户稍后再试 |
 | 1 | `PLAN_LIMIT` | 套餐单次条数超限（常见于包月）。**禁止同参重试**。转述 `message`；可建议降 `--limit`（搜索/作品≤30，评论≤40）或到官网升级按量；**须用户同意后再跑** |
-| 1 | `"16"`（搜索）或 `"15"`（作品、评论） | 余额不足。转告 `message`，不要改参数连打 |
-| 1 | `"1"` 或 `"2"` | 提交过于密集。等一会儿再试，不要改成另一组参数立刻连打 |
+| 1 | `INSUFFICIENT_BALANCE` | 余额不足（搜索常为后端 16，作品/评论常为 15）。**禁止同参重试**。引导官网充值 |
+| 1 | `RATE_LIMITED` | 短时间提交过多（作品/评论常为 2；搜索可能为 1 + 文案）。**禁止立即重试** |
+| 1 | `DAILY_LIMIT` | 今日消费已达每日上限（后端 18）。**禁止同参重试**。明日再试或到官网调整限额 |
 | 1 | 其它十进制数字 | 把 `message` 原样转告 |
 | 1 | `API_ERROR` / `UNKNOWN` | 转告 `message`，建议联系官网 |
 
